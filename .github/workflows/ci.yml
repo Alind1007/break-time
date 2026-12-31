@@ -32,11 +32,13 @@ jobs:
       - uses: cachix/install-nix-action@v31
       - name: Select the project's OpenSSL
         run: |
-          dev=$(nix-build nixpkgs.nix -A openssl.dev --no-out-link)
-          lib=$(nix-build nixpkgs.nix -A openssl.out --no-out-link)
+          # Static linkage keeps the older Nix glibc off the Ubuntu linker path.
+          ssl='(import ./nixpkgs.nix).openssl.override { static = true; }'
+          dev=$(nix-build -E "$ssl" -A dev --no-out-link)
+          lib=$(nix-build -E "$ssl" -A out --no-out-link)
           echo "OPENSSL_INCLUDE_DIR=$dev/include" >> "$GITHUB_ENV"
           echo "OPENSSL_LIB_DIR=$lib/lib" >> "$GITHUB_ENV"
-          echo "LD_LIBRARY_PATH=$lib/lib" >> "$GITHUB_ENV"
+          echo "OPENSSL_STATIC=1" >> "$GITHUB_ENV"
 
       - name: Cache cargo
         uses: actions/cache@v5

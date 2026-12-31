@@ -16,8 +16,8 @@ jobs:
       - uses: actions-rs/toolchain@v1
         with:
           profile: minimal
-          # Newer compilers reject duplicate impls in the locked traitobject 0.1.0.
-          toolchain: 1.75.0
+          # Match the compiler and Clippy version in the project's Nix pin.
+          toolchain: 1.52.1
           override: true
           components: rustfmt, clippy
 
@@ -48,6 +48,13 @@ jobs:
             ~/.cargo/git
             target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      # Cargo 1.52 predates the sparse registry. Fetch the locked crates
+      # with the runner's stable Cargo to avoid cloning the entire index.
+      - name: Vendor locked dependencies
+        run: |
+          mkdir -p .cargo
+          cargo +stable vendor --locked > .cargo/config.toml
 
       - name: Run cargo check
         uses: actions-rs/cargo@v1

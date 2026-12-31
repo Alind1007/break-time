@@ -12,7 +12,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use std::time::Duration;
 
-pub(crate) const VISIBLE_COUNTDOWN: Duration = Duration::from_secs(5 * 60);
+pub const VISIBLE_COUNTDOWN: Duration = Duration::from_secs(5 * 60);
 const DEFERRED_BREAK_WAIT: Duration = Duration::from_secs(10 * 60);
 
 #[derive(Copy, Clone, Debug)]

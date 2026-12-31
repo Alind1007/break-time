@@ -16,7 +16,8 @@ jobs:
       - uses: actions-rs/toolchain@v1
         with:
           profile: minimal
-          toolchain: stable
+          # Newer compilers reject duplicate impls in the locked traitobject 0.1.0.
+          toolchain: 1.75.0
           override: true
           components: rustfmt, clippy
 

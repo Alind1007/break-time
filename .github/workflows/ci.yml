@@ -26,6 +26,17 @@ jobs:
       - name: Install Required System Packages
         run: sudo apt-get install libgtk-3-dev libxcb-screensaver0-dev libxcb-randr0-dev
 
+      # The locked openssl-sys predates OpenSSL 3. Use the same headers
+      # and libraries as the project's Nix build without changing Cargo.lock.
+      - uses: cachix/install-nix-action@v31
+      - name: Select the project's OpenSSL
+        run: |
+          dev=$(nix-build nixpkgs.nix -A openssl.dev --no-out-link)
+          lib=$(nix-build nixpkgs.nix -A openssl.out --no-out-link)
+          echo "OPENSSL_INCLUDE_DIR=$dev/include" >> "$GITHUB_ENV"
+          echo "OPENSSL_LIB_DIR=$lib/lib" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$lib/lib" >> "$GITHUB_ENV"
+
       - name: Cache cargo
         uses: actions/cache@v5
         with:
